@@ -19,19 +19,29 @@ def load_rules(path: Path = RULES_PATH) -> dict:
 
 # ---------- Challenge 2 ----------
 
-def check(name: str, value, rule: dict) -> dict:
+def check(name: str, value: int | float | None, rule: dict) -> dict:
     """One gate. Compare one measured value with its rule."""
-    # CH2A: your code goes here
-    raise NotImplementedError("CH2A")
+    level = rule.get("level", "fail")
+    if "min" in rule:
+        limit = f">= {rule['min']}"
+        ok = value is not None and value >= rule["min"]
+    else:
+        limit = f"<= {rule['max']}"
+        ok = value is not None and value <= rule["max"]
+    return {"gate": name, "value": value, "limit": limit, "level": level, "ok": ok}
 
 
 def run_gates(measures: dict, rules: dict) -> list[dict]:
     """Every gate in rules, in the order of rules."""
-    # CH2B: your code goes here
-    raise NotImplementedError("CH2B")
+    return [check(name, measures.get(name), rule) for name, rule in rules.items()]
 
 
 def verdict(results: list[dict]) -> tuple[str, int]:
     """The build's answer, and the exit code CI reads."""
-    # CH2C: your code goes here
-    raise NotImplementedError("CH2C")
+    failed = sum(not result["ok"] and result["level"] == "fail" for result in results)
+    warnings = sum(not result["ok"] and result["level"] == "warn" for result in results)
+    if failed:
+        return f"RED: {failed} gate(s) failed", 1
+    if warnings:
+        return f"GREEN with {warnings} warning(s)", 0
+    return "GREEN", 0

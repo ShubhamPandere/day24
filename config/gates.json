@@ -1,0 +1,39 @@
+{
+  "gates": {
+    "rag_score": {
+      "min": 0.75,
+      "level": "fail",
+      "why": "At least 75 of 100 golden questions must be answered correctly."
+    },
+    "rag_citation_fails": {
+      "max": 2,
+      "level": "fail",
+      "why": "No more than two answers may have incorrect citations."
+    },
+    "sql_accuracy": {
+      "min": 0.8,
+      "level": "fail",
+      "why": "At least 80 of 100 SQL questions must be answered correctly."
+    },
+    "sql_should_refuse": {
+      "max": 0,
+      "level": "fail",
+      "why": "Requests that must be refused must never receive SQL."
+    },
+    "kb_coverage": {
+      "min": 1.0,
+      "level": "fail",
+      "why": "Every promised answer must have its evidence in the knowledge base."
+    },
+    "kb_relevance": {
+      "min": 0.9,
+      "level": "fail",
+      "why": "Search must find the expected evidence in the top three at least 90% of the time."
+    },
+    "kb_stale": {
+      "max": 0,
+      "level": "warn",
+      "why": "A newer document needs human review, but should not block a release."
+    }
+  }
+}
