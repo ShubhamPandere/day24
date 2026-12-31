@@ -1,0 +1,42 @@
+# Day 24, Challenge A: the whole solution with one command.
+#   docker compose up --build
+# Then: API http://127.0.0.1:8000/docs   dashboard http://127.0.0.1:8501
+services:
+  api:
+    image: rossmann-assistant:day24
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+
+  dashboard:
+    image: rossmann-assistant:day24
+    build: .
+    command:
+      - python
+      - -m
+      - streamlit
+      - run
+      - app/dashboard.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    environment:
+      STORE_API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
